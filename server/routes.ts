@@ -4,7 +4,7 @@ import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClie
 import { createPixPayment, getPixPaymentStatus } from "./pixgoClient";
 
 const PRODUCT_PRICES = {
-  pix: 39.87,
+  pix: 3987,
   card: 4824,
 };
 
@@ -150,8 +150,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const externalId = `alimosty_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
+      const amountInReais = PRODUCT_PRICES.pix / 100;
+
       const result = await createPixPayment({
-        amount: PRODUCT_PRICES.pix,
+        amount: amountInReais,
         description: PRODUCT_NAME,
         customer_name: name,
         customer_cpf: cpfClean,

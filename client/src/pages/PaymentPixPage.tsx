@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,8 @@ import {
   Check,
   Clock,
   ShieldCheck,
-  Loader2
+  Loader2,
+  CheckCircle2
 } from "lucide-react";
 import { SiPix } from "react-icons/si";
 import { useLocation } from "wouter";
@@ -25,6 +26,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 import productImage from "@assets/lancheira_1764031985613.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
@@ -38,16 +40,23 @@ const pixSchema = z.object({
 
 type PixFormData = z.infer<typeof pixSchema>;
 
+interface PixPaymentData {
+  paymentId: string;
+  pixCode: string;
+  amount: number;
+  expiresAt: string;
+}
+
 export default function PaymentPixPage() {
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
-  const [showPixCode, setShowPixCode] = useState(false);
+  const [pixData, setPixData] = useState<PixPaymentData | null>(null);
   const [pixCopied, setPixCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(900);
+  const [timeLeft, setTimeLeft] = useState(1200);
   const [address, setAddress] = useState<any>(null);
+  const [paymentStatus, setPaymentStatus] = useState<'pending' | 'completed' | 'expired' | 'cancelled'>('pending');
+  const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
-
-  const pixCode = "00020126580014br.gov.bcb.pix0136abc12345-6789-abcd-efgh-ijklmnop520400005303986540539.875802BR5925ALIMOSTY COMERCIO LTDA6008SAOPAULO62070503***6304ABCD";
   
   useEffect(() => {
     const savedAddress = sessionStorage.getItem('checkoutAddress');
@@ -69,13 +78,57 @@ export default function PaymentPixPage() {
   });
 
   useEffect(() => {
-    if (showPixCode && timeLeft > 0) {
+    if (pixData && timeLeft > 0 && paymentStatus === 'pending') {
       const timer = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
+        setTimeLeft((prev) => {
+          if (prev <= 1) {
+            setPaymentStatus('expired');
+            return 0;
+          }
+          return prev - 1;
+        });
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [showPixCode, timeLeft]);
+  }, [pixData, timeLeft, paymentStatus]);
+
+  useEffect(() => {
+    if (pixData && paymentStatus === 'pending') {
+      pollingRef.current = setInterval(async () => {
+        try {
+          const response = await fetch(`/api/pix/status/${pixData.paymentId}`);
+          const data = await response.json();
+          
+          if (data.success && data.status === 'completed') {
+            setPaymentStatus('completed');
+            if (pollingRef.current) {
+              clearInterval(pollingRef.current);
+            }
+            toast({
+              title: "Pagamento confirmado!",
+              description: "Seu pedido foi processado com sucesso.",
+            });
+            setTimeout(() => {
+              navigate(`/checkout/success?pix_payment_id=${pixData.paymentId}`);
+            }, 2000);
+          } else if (data.status === 'expired' || data.status === 'cancelled') {
+            setPaymentStatus(data.status);
+            if (pollingRef.current) {
+              clearInterval(pollingRef.current);
+            }
+          }
+        } catch (error) {
+          console.error('Error checking payment status:', error);
+        }
+      }, 5000);
+
+      return () => {
+        if (pollingRef.current) {
+          clearInterval(pollingRef.current);
+        }
+      };
+    }
+  }, [pixData, paymentStatus, navigate, toast]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -92,23 +145,59 @@ export default function PaymentPixPage() {
   };
 
   const copyPixCode = () => {
-    navigator.clipboard.writeText(pixCode);
-    setPixCopied(true);
-    toast({
-      title: "Código PIX copiado!",
-      description: "Cole no app do seu banco para pagar.",
-    });
-    setTimeout(() => setPixCopied(false), 3000);
+    if (pixData?.pixCode) {
+      navigator.clipboard.writeText(pixData.pixCode);
+      setPixCopied(true);
+      toast({
+        title: "Código PIX copiado!",
+        description: "Cole no app do seu banco para pagar.",
+      });
+      setTimeout(() => setPixCopied(false), 3000);
+    }
   };
 
   const onSubmit = async (data: PixFormData) => {
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setShowPixCode(true);
-    setIsLoading(false);
+    try {
+      const res = await apiRequest('POST', '/api/pix/create', {
+        name: data.name,
+        cpf: data.cpf,
+        email: data.email,
+        phone: data.phone,
+        address: address,
+      });
+
+      const response = await res.json();
+
+      if (response.success) {
+        setPixData({
+          paymentId: response.paymentId,
+          pixCode: response.pixCode,
+          amount: response.amount,
+          expiresAt: response.expiresAt,
+        });
+        setTimeLeft(1200);
+        setPaymentStatus('pending');
+      } else {
+        toast({
+          title: "Erro ao gerar PIX",
+          description: response.error || "Tente novamente em alguns instantes.",
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      console.error('Error creating PIX:', error);
+      toast({
+        title: "Erro ao gerar PIX",
+        description: error.message || "Tente novamente em alguns instantes.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  if (showPixCode) {
+  if (pixData) {
     return (
       <div className="min-h-screen bg-background overflow-x-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -123,9 +212,10 @@ export default function PaymentPixPage() {
           >
             <Button
               variant="ghost"
-              onClick={() => setShowPixCode(false)}
+              onClick={() => setPixData(null)}
               className="mb-4"
               data-testid="button-back"
+              disabled={paymentStatus === 'completed'}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Voltar
@@ -145,71 +235,98 @@ export default function PaymentPixPage() {
           >
             <Card className="border-green-500/30 bg-green-500/5">
               <CardContent className="pt-6 space-y-4">
-                <div className="flex items-center justify-center gap-2 text-amber-400 bg-amber-500/10 rounded-lg py-2">
-                  <Clock className="w-4 h-4" />
-                  <span className="font-mono font-bold">{formatTime(timeLeft)}</span>
-                  <span className="text-sm">para pagar</span>
-                </div>
-
-                <div className="bg-white p-4 rounded-lg flex items-center justify-center">
-                  <div className="w-48 h-48 bg-gray-200 rounded-lg flex items-center justify-center">
-                    <div className="text-center text-gray-600">
-                      <SiPix className="w-12 h-12 mx-auto mb-2 text-green-600" />
-                      <p className="text-xs">QR Code PIX</p>
-                    </div>
+                {paymentStatus === 'completed' ? (
+                  <div className="flex items-center justify-center gap-2 text-green-400 bg-green-500/10 rounded-lg py-3">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span className="font-bold">Pagamento confirmado!</span>
                   </div>
-                </div>
+                ) : paymentStatus === 'expired' ? (
+                  <div className="flex items-center justify-center gap-2 text-red-400 bg-red-500/10 rounded-lg py-3">
+                    <Clock className="w-5 h-5" />
+                    <span className="font-bold">PIX expirado</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center gap-2 text-amber-400 bg-amber-500/10 rounded-lg py-2">
+                    <Clock className="w-4 h-4" />
+                    <span className="font-mono font-bold">{formatTime(timeLeft)}</span>
+                    <span className="text-sm">para pagar</span>
+                  </div>
+                )}
 
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-green-400">R$ 39,87</p>
+                  <p className="text-2xl font-bold text-green-400">
+                    R$ {pixData.amount.toFixed(2).replace('.', ',')}
+                  </p>
                   <p className="text-xs text-muted-foreground">Valor com desconto PIX</p>
                 </div>
 
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground text-center">
-                    Ou copie o código PIX:
-                  </p>
-                  <div className="relative">
-                    <Input 
-                      value={pixCode}
-                      readOnly
-                      className="pr-12 font-mono text-xs"
-                      data-testid="input-pix-code"
-                    />
+                {paymentStatus === 'pending' && (
+                  <>
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground text-center font-medium">
+                        Copie o código PIX abaixo:
+                      </p>
+                      <div className="relative">
+                        <Input 
+                          value={pixData.pixCode}
+                          readOnly
+                          className="pr-12 font-mono text-xs h-auto py-3 break-all"
+                          data-testid="input-pix-code"
+                        />
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="absolute right-1 top-1/2 -translate-y-1/2"
+                          onClick={copyPixCode}
+                          data-testid="button-copy-pix"
+                        >
+                          {pixCopied ? (
+                            <Check className="w-4 h-4 text-green-400" />
+                          ) : (
+                            <Copy className="w-4 h-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+
                     <Button
-                      size="icon"
-                      variant="ghost"
-                      className="absolute right-1 top-1/2 -translate-y-1/2"
+                      className="w-full bg-green-600 hover:bg-green-700 text-white"
                       onClick={copyPixCode}
-                      data-testid="button-copy-pix"
+                      data-testid="button-copy-pix-main"
                     >
-                      {pixCopied ? (
-                        <Check className="w-4 h-4 text-green-400" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
+                      <Copy className="w-4 h-4 mr-2" />
+                      Copiar código PIX
                     </Button>
-                  </div>
-                </div>
 
-                <Button
-                  className="w-full bg-green-600 hover:bg-green-700 text-white"
-                  onClick={copyPixCode}
-                  data-testid="button-copy-pix-main"
-                >
-                  <Copy className="w-4 h-4 mr-2" />
-                  Copiar código PIX
-                </Button>
+                    <div className="text-center text-xs text-muted-foreground space-y-1">
+                      <p>1. Abra o app do seu banco</p>
+                      <p>2. Escolha pagar com PIX Copia e Cola</p>
+                      <p>3. Cole o código e confirme o pagamento</p>
+                    </div>
 
-                <div className="text-center text-xs text-muted-foreground space-y-1">
-                  <p>1. Abra o app do seu banco</p>
-                  <p>2. Escolha pagar com PIX Copia e Cola</p>
-                  <p>3. Cole o código e confirme o pagamento</p>
-                </div>
+                    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Aguardando confirmação do pagamento...</span>
+                    </div>
+                  </>
+                )}
+
+                {paymentStatus === 'expired' && (
+                  <Button
+                    className="w-full"
+                    onClick={() => {
+                      setPixData(null);
+                      setPaymentStatus('pending');
+                    }}
+                    data-testid="button-generate-new-pix"
+                  >
+                    Gerar novo código PIX
+                  </Button>
+                )}
 
                 <div className="flex items-center justify-center gap-2 pt-4 border-t border-border">
                   <ShieldCheck className="w-4 h-4 text-green-400" />
-                  <span className="text-xs text-muted-foreground">Pagamento seguro</span>
+                  <span className="text-xs text-muted-foreground">Pagamento seguro via PixGo</span>
                 </div>
               </CardContent>
             </Card>

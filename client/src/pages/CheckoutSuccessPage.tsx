@@ -21,12 +21,26 @@ export default function CheckoutSuccessPage() {
   useEffect(() => {
     const params = new URLSearchParams(searchString);
     const sessionId = params.get('session_id');
+    const pixPaymentId = params.get('pix_payment_id');
     
     if (sessionId) {
       fetch(`/api/checkout/session/${sessionId}`)
         .then(res => res.json())
         .then(data => {
           setOrderInfo(data);
+        })
+        .catch(console.error);
+    } else if (pixPaymentId) {
+      fetch(`/api/pix/status/${pixPaymentId}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            setOrderInfo({
+              paymentMethod: 'pix',
+              amountTotal: data.amount * 100,
+              status: data.status,
+            });
+          }
         })
         .catch(console.error);
     }
