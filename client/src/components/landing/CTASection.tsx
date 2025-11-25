@@ -40,9 +40,6 @@ export default function CTASection() {
               <span className="text-muted-foreground line-through text-xl">R$158,76</span>
               <span className="text-5xl font-bold gradient-text">R$39,87</span>
             </div>
-            <p className="text-muted-foreground">
-              ou 12x de R$ 18,99 sem juros
-            </p>
           </div>
 
           <motion.div
