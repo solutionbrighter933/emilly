@@ -1,45 +1,132 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { 
   ArrowLeft, 
-  CreditCard, 
   Lock,
   ShieldCheck,
-  Loader2
+  Loader2,
+  CreditCard
 } from "lucide-react";
 import { useLocation } from "wouter";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  Elements,
+  PaymentElement,
+  useStripe,
+  useElements,
+} from "@stripe/react-stripe-js";
+import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
 import productImage from "@assets/lancheira_1764031985613.png";
-import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
 
-const contactSchema = z.object({
-  email: z.string().email("E-mail inválido"),
-  phone: z.string().min(10, "Telefone inválido").max(15, "Telefone inválido"),
-});
+function CheckoutForm({ clientSecret }: { clientSecret: string }) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [, navigate] = useLocation();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { toast } = useToast();
 
-type ContactFormData = z.infer<typeof contactSchema>;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!stripe || !elements) {
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    const { error, paymentIntent } = await stripe.confirmPayment({
+      elements,
+      confirmParams: {
+        return_url: `${window.location.origin}/checkout/success`,
+      },
+      redirect: "if_required",
+    });
+
+    if (error) {
+      setErrorMessage(error.message || "Ocorreu um erro no pagamento.");
+      toast({
+        title: "Erro no pagamento",
+        description: error.message || "Ocorreu um erro ao processar o pagamento.",
+        variant: "destructive",
+      });
+      setIsLoading(false);
+    } else if (paymentIntent && paymentIntent.status === "succeeded") {
+      toast({
+        title: "Pagamento confirmado!",
+        description: "Seu pedido foi processado com sucesso.",
+      });
+      navigate(`/checkout/success?payment_intent=${paymentIntent.id}`);
+    } else {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Card>
+        <CardContent className="pt-6">
+          <div className="mb-4 flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-purple-400" />
+            <span className="font-medium">Dados do Cartão</span>
+          </div>
+          <PaymentElement 
+            options={{
+              layout: "tabs",
+            }}
+          />
+          {errorMessage && (
+            <div className="mt-4 text-sm text-red-500 text-center">
+              {errorMessage}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full gradient-bg glow-effect text-white font-bold py-6 text-base hover:scale-[1.02] transition-transform"
+        disabled={!stripe || isLoading}
+        data-testid="button-pay"
+      >
+        {isLoading ? (
+          <>
+            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+            Processando...
+          </>
+        ) : (
+          <>
+            <Lock className="w-5 h-5 mr-2" />
+            Pagar R$48,24
+          </>
+        )}
+      </Button>
+
+      <div className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
+        <ShieldCheck className="w-5 h-5 text-green-400" />
+        <span className="text-sm">Pagamento 100% seguro via Stripe</span>
+      </div>
+    </form>
+  );
+}
 
 export default function PaymentCardPage() {
   const [, navigate] = useLocation();
-  const [isLoading, setIsLoading] = useState(false);
+  const [stripePromise, setStripePromise] = useState<Promise<any> | null>(null);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [address, setAddress] = useState<any>(null);
   const { toast } = useToast();
+
+  const { data: stripeConfig, isLoading: isLoadingConfig } = useQuery<{ publishableKey: string }>({
+    queryKey: ['/api/stripe/config'],
+  });
 
   useEffect(() => {
     const savedAddress = sessionStorage.getItem('checkoutAddress');
@@ -50,42 +137,36 @@ export default function PaymentCardPage() {
     }
   }, [navigate]);
 
-  const form = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: {
-      email: "",
-      phone: "",
-    },
-  });
-
-  const onSubmit = async (data: ContactFormData) => {
-    setIsLoading(true);
-    try {
-      const response = await apiRequest('POST', '/api/checkout/create-session', {
-        email: data.email,
-        phone: data.phone,
-        address: address,
-        paymentMethod: 'card',
-      });
-      
-      const result = await response.json();
-      
-      if (result.url) {
-        window.location.href = result.url;
-      } else {
-        throw new Error('No checkout URL returned');
-      }
-    } catch (error: any) {
-      console.error('Checkout error:', error);
-      toast({
-        title: "Erro no pagamento",
-        description: "Ocorreu um erro ao processar o pagamento. Tente novamente.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    if (stripeConfig?.publishableKey) {
+      setStripePromise(loadStripe(stripeConfig.publishableKey));
     }
-  };
+  }, [stripeConfig]);
+
+  useEffect(() => {
+    if (address) {
+      const createPaymentIntent = async () => {
+        try {
+          const response = await apiRequest('POST', '/api/checkout/create-payment-intent', {
+            address: address,
+            paymentMethod: 'card',
+          });
+          const data = await response.json();
+          setClientSecret(data.clientSecret);
+        } catch (error: any) {
+          console.error('Error creating payment intent:', error);
+          toast({
+            title: "Erro",
+            description: "Não foi possível iniciar o pagamento. Tente novamente.",
+            variant: "destructive",
+          });
+        }
+      };
+      createPaymentIntent();
+    }
+  }, [address, toast]);
+
+  const isLoading = isLoadingConfig || !stripePromise || !clientSecret;
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
@@ -115,7 +196,7 @@ export default function PaymentCardPage() {
               Pagamento com <span className="gradient-text">Cartão</span>
             </h1>
             <p className="text-muted-foreground text-sm">
-              Informe seus dados de contato
+              Preencha os dados do seu cartão
             </p>
           </div>
         </motion.div>
@@ -143,95 +224,36 @@ export default function PaymentCardPage() {
             </CardContent>
           </Card>
 
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <Card>
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <CreditCard className="w-5 h-5 text-purple-400" />
-                    Dados de Contato
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm">E-mail</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="email"
-                            placeholder="seu@email.com" 
-                            {...field}
-                            data-testid="input-email"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm">Telefone</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="(11) 99999-9999" 
-                            {...field}
-                            data-testid="input-phone"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="pt-2 text-xs text-muted-foreground text-center">
-                    Você será redirecionado para o ambiente seguro do Stripe para finalizar o pagamento
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full gradient-bg glow-effect text-white font-bold py-6 text-base hover:scale-[1.02] transition-transform"
-                disabled={isLoading}
-                data-testid="button-pay"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Processando...
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-5 h-5 mr-2" />
-                    Pagar R$48,24
-                  </>
-                )}
-              </Button>
-
-              <div className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
-                <ShieldCheck className="w-5 h-5 text-green-400" />
-                <span className="text-sm">Pagamento 100% seguro via SSL</span>
-              </div>
-
-              <div className="flex justify-center mt-4">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-white/40 rounded-lg blur-xl animate-pulse" />
-                  <img 
-                    src={pagSeguroLogo} 
-                    alt="PagSeguro - Pagamento Seguro" 
-                    className="relative h-10 object-contain"
-                  />
+          {isLoading ? (
+            <Card>
+              <CardContent className="py-12">
+                <div className="flex flex-col items-center justify-center">
+                  <Loader2 className="w-10 h-10 animate-spin text-purple-400 mb-4" />
+                  <p className="text-muted-foreground">Carregando formulário de pagamento...</p>
                 </div>
-              </div>
-            </form>
-          </Form>
+              </CardContent>
+            </Card>
+          ) : (
+            <Elements
+              stripe={stripePromise}
+              options={{
+                clientSecret,
+                appearance: {
+                  theme: 'night',
+                  variables: {
+                    colorPrimary: '#8B5CF6',
+                    colorBackground: '#1a1a2e',
+                    colorText: '#ffffff',
+                    colorDanger: '#ef4444',
+                    fontFamily: 'system-ui, sans-serif',
+                    borderRadius: '8px',
+                  },
+                },
+              }}
+            >
+              <CheckoutForm clientSecret={clientSecret} />
+            </Elements>
+          )}
         </div>
       </div>
     </div>

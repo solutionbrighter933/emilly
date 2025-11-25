@@ -22,6 +22,7 @@ export default function CheckoutSuccessPage() {
     const params = new URLSearchParams(searchString);
     const sessionId = params.get('session_id');
     const pixPaymentId = params.get('pix_payment_id');
+    const paymentIntent = params.get('payment_intent');
     
     if (sessionId) {
       fetch(`/api/checkout/session/${sessionId}`)
@@ -43,6 +44,12 @@ export default function CheckoutSuccessPage() {
           }
         })
         .catch(console.error);
+    } else if (paymentIntent) {
+      setOrderInfo({
+        paymentMethod: 'card',
+        amountTotal: 4824,
+        status: 'succeeded',
+      });
     }
   }, [searchString]);
 

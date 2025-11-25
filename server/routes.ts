@@ -74,11 +74,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/checkout/create-payment-intent', async (req: Request, res: Response) => {
     try {
-      const { email, phone, address, paymentMethod } = req.body;
-      
-      if (!email) {
-        return res.status(400).json({ error: 'Email is required' });
-      }
+      const { address, paymentMethod } = req.body;
 
       const amount = paymentMethod === 'pix' ? PRODUCT_PRICES.pix : PRODUCT_PRICES.card;
       
@@ -91,8 +87,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           enabled: true,
         },
         metadata: {
-          email: email || '',
-          phone: phone || '',
           cep: address?.cep || '',
           estado: address?.estado || '',
           cidade: address?.cidade || '',
