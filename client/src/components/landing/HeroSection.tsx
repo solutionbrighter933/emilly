@@ -156,7 +156,24 @@ export default function HeroSection() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.8 }}
+        transition={{ duration: 0.8, delay: 0.7 }}
+        className="relative z-20 text-center mb-6"
+      >
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
+          <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent drop-shadow-sm">
+            Lancheira elétrica aquecida sem fio
+          </span>
+          <br />
+          <span className="text-2xl sm:text-3xl md:text-4xl bg-gradient-to-r from-orange-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent font-extrabold tracking-wide uppercase">
+            ALIMOSTY
+          </span>
+        </h2>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.9 }}
         className="relative z-20 flex flex-col sm:flex-row gap-4 items-center"
       >
         <Button
