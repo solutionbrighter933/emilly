@@ -24,7 +24,7 @@ export default function CTASection() {
           transition={{ duration: 0.6 }}
         >
           <Badge variant="secondary" className="mb-6 px-4 py-2">
-            <span className="mr-2">Oferta Especial</span>
+            <span className="mr-2">Black Friday da Emilly!</span>
           </Badge>
 
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
