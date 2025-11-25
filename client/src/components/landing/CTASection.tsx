@@ -49,7 +49,7 @@ export default function CTASection() {
           setNotification(null);
         }, 4000);
       }
-    }, 6000);
+    }, 16000);
 
     return () => clearInterval(interval);
   }, [unitsLeft, buyerIndex]);
@@ -70,7 +70,7 @@ export default function CTASection() {
             animate={{ opacity: 1, x: 0, y: 0 }}
             exit={{ opacity: 0, x: 100 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
-            className="fixed top-24 right-4 z-50 bg-card border border-border rounded-lg p-4 shadow-xl max-w-xs"
+            className="fixed bottom-6 right-4 z-50 bg-card border border-border rounded-lg p-4 shadow-xl max-w-xs"
             data-testid="notification-purchase"
           >
             <div className="flex items-center gap-3">
