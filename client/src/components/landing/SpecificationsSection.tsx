@@ -2,11 +2,11 @@ import { motion } from "framer-motion";
 import { Box, Ruler, Weight, Plug, Timer, Droplets } from "lucide-react";
 
 const specifications = [
-  { icon: Box, label: "Capacidade", value: "1.5 Litros", subtext: "Porção generosa" },
+  { icon: Box, label: "Capacidade", value: "1 Litro", subtext: "Porção generosa" },
   { icon: Ruler, label: "Dimensões", value: "24 x 18 x 11 cm", subtext: "Compacto" },
-  { icon: Weight, label: "Peso", value: "850g", subtext: "Leve e portátil" },
+  { icon: Weight, label: "Peso", value: "500g", subtext: "Ultra leve" },
   { icon: Plug, label: "Voltagem", value: "110V / 220V", subtext: "Bivolt" },
-  { icon: Timer, label: "Aquecimento", value: "15-20 min", subtext: "Ultra rápido" },
+  { icon: Timer, label: "Aquecimento", value: "1 minuto", subtext: "Instantâneo" },
   { icon: Droplets, label: "Material", value: "Inox + PP", subtext: "Livre de BPA" },
 ];
 
