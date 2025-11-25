@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/select";
 
 import productImage from "@assets/lancheira_1764031985613.png";
-import pagSeguroLogo from "@assets/Pag_Seguro_1764039089099.png";
+import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
 
 const brazilianStates = [
   "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
@@ -379,7 +379,7 @@ export default function CheckoutPage() {
                   <img 
                     src={pagSeguroLogo} 
                     alt="PagSeguro - Pagamento Seguro" 
-                    className="h-12 sm:h-14 object-contain"
+                    className="h-10 sm:h-12 object-contain"
                   />
                 </div>
               </form>
