@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronLeft, ChevronRight, Zap } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { FaFlagUsa } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -72,7 +73,7 @@ export default function HeroSection() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 border border-border mb-6 backdrop-blur-sm"
         >
-          <Zap className="w-4 h-4 text-orange-400" />
+          <FaFlagUsa className="w-4 h-4" />
           <span className="text-sm text-muted-foreground">Produto Importado</span>
         </motion.div>
 
