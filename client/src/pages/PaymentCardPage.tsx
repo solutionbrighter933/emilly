@@ -28,63 +28,44 @@ import { apiRequest } from "@/lib/queryClient";
 import productImage from "@assets/lancheira_1764031985613.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
 
-const cardSchema = z.object({
+const contactSchema = z.object({
   email: z.string().email("E-mail inválido"),
   phone: z.string().min(10, "Telefone inválido").max(15, "Telefone inválido"),
-  cardNumber: z.string().min(16, "Número do cartão inválido").max(19, "Número do cartão inválido"),
-  cardName: z.string().min(3, "Nome do titular obrigatório"),
-  cardExpiry: z.string().regex(/^\d{2}\/\d{2}$/, "Data inválida (MM/AA)"),
-  cardCvc: z.string().min(3, "CVV inválido").max(4, "CVV inválido"),
 });
 
-type CardFormData = z.infer<typeof cardSchema>;
+type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function PaymentCardPage() {
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [address, setAddress] = useState<any>(null);
   const { toast } = useToast();
 
-  const form = useForm<CardFormData>({
-    resolver: zodResolver(cardSchema),
+  useEffect(() => {
+    const savedAddress = sessionStorage.getItem('checkoutAddress');
+    if (savedAddress) {
+      setAddress(JSON.parse(savedAddress));
+    } else {
+      navigate('/checkout');
+    }
+  }, [navigate]);
+
+  const form = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
     defaultValues: {
       email: "",
       phone: "",
-      cardNumber: "",
-      cardName: "",
-      cardExpiry: "",
-      cardCvc: "",
     },
   });
 
-  const formatCardNumber = (value: string) => {
-    const v = value.replace(/\s+/g, "").replace(/[^0-9]/gi, "");
-    const matches = v.match(/\d{4,16}/g);
-    const match = (matches && matches[0]) || "";
-    const parts = [];
-    for (let i = 0, len = match.length; i < len; i += 4) {
-      parts.push(match.substring(i, i + 4));
-    }
-    return parts.length ? parts.join(" ") : value;
-  };
-
-  const formatExpiry = (value: string) => {
-    const v = value.replace(/\s+/g, "").replace(/[^0-9]/gi, "");
-    if (v.length >= 2) {
-      return `${v.substring(0, 2)}/${v.substring(2, 4)}`;
-    }
-    return v;
-  };
-
-  const onSubmit = async (data: CardFormData) => {
+  const onSubmit = async (data: ContactFormData) => {
     setIsLoading(true);
     try {
       const response = await apiRequest('POST', '/api/checkout/create-session', {
         email: data.email,
         phone: data.phone,
-        address: {},
+        address: address,
         paymentMethod: 'card',
-        amount: 4824,
-        productName: 'ALIMOSTY - Marmita Elétrica',
       });
       
       const result = await response.json();
@@ -134,7 +115,7 @@ export default function PaymentCardPage() {
               Pagamento com <span className="gradient-text">Cartão</span>
             </h1>
             <p className="text-muted-foreground text-sm">
-              Preencha os dados do seu cartão
+              Informe seus dados de contato
             </p>
           </div>
         </motion.div>
@@ -168,63 +149,39 @@ export default function PaymentCardPage() {
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <CreditCard className="w-5 h-5 text-purple-400" />
-                    Dados do Cartão
+                    Dados de Contato
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem className="col-span-2">
-                          <FormLabel className="text-sm">E-mail</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="email"
-                              placeholder="seu@email.com" 
-                              {...field}
-                              data-testid="input-email"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem className="col-span-2">
-                          <FormLabel className="text-sm">Telefone</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="(11) 99999-9999" 
-                              {...field}
-                              data-testid="input-phone"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
                   <FormField
                     control={form.control}
-                    name="cardNumber"
+                    name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm">Número do Cartão</FormLabel>
+                        <FormLabel className="text-sm">E-mail</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="0000 0000 0000 0000" 
+                            type="email"
+                            placeholder="seu@email.com" 
                             {...field}
-                            onChange={(e) => {
-                              field.onChange(formatCardNumber(e.target.value));
-                            }}
-                            maxLength={19}
-                            data-testid="input-card-number"
+                            data-testid="input-email"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm">Telefone</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="(11) 99999-9999" 
+                            {...field}
+                            data-testid="input-phone"
                           />
                         </FormControl>
                         <FormMessage />
@@ -232,67 +189,8 @@ export default function PaymentCardPage() {
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="cardName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm">Nome no Cartão</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="NOME COMO NO CARTÃO" 
-                            {...field}
-                            onChange={(e) => {
-                              field.onChange(e.target.value.toUpperCase());
-                            }}
-                            data-testid="input-card-name"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <FormField
-                      control={form.control}
-                      name="cardExpiry"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm">Validade</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="MM/AA" 
-                              {...field}
-                              onChange={(e) => {
-                                field.onChange(formatExpiry(e.target.value));
-                              }}
-                              maxLength={5}
-                              data-testid="input-card-expiry"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="cardCvc"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm">CVV</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="123" 
-                              {...field}
-                              maxLength={4}
-                              data-testid="input-card-cvv"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                  <div className="pt-2 text-xs text-muted-foreground text-center">
+                    Você será redirecionado para o ambiente seguro do Stripe para finalizar o pagamento
                   </div>
                 </CardContent>
               </Card>

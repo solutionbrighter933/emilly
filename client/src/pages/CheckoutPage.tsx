@@ -75,7 +75,8 @@ export default function CheckoutPage() {
   });
 
   const onSubmit = (data: AddressFormData) => {
-    console.log("Checkout data:", { address: data, paymentMethod });
+    sessionStorage.setItem('checkoutAddress', JSON.stringify(data));
+    sessionStorage.setItem('checkoutPaymentMethod', paymentMethod);
     if (paymentMethod === "pix") {
       navigate("/pagamento/pix");
     } else {

@@ -44,9 +44,19 @@ export default function PaymentPixPage() {
   const [showPixCode, setShowPixCode] = useState(false);
   const [pixCopied, setPixCopied] = useState(false);
   const [timeLeft, setTimeLeft] = useState(900);
+  const [address, setAddress] = useState<any>(null);
   const { toast } = useToast();
 
   const pixCode = "00020126580014br.gov.bcb.pix0136abc12345-6789-abcd-efgh-ijklmnop520400005303986540539.875802BR5925ALIMOSTY COMERCIO LTDA6008SAOPAULO62070503***6304ABCD";
+  
+  useEffect(() => {
+    const savedAddress = sessionStorage.getItem('checkoutAddress');
+    if (savedAddress) {
+      setAddress(JSON.parse(savedAddress));
+    } else {
+      navigate('/checkout');
+    }
+  }, [navigate]);
 
   const form = useForm<PixFormData>({
     resolver: zodResolver(pixSchema),

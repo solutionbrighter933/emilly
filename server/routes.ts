@@ -2,6 +2,14 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 
+const PRODUCT_PRICES = {
+  pix: 3987,
+  card: 4824,
+};
+
+const PRODUCT_NAME = 'ALIMOSTY - Marmita Elétrica';
+const PRODUCT_DESCRIPTION = 'Marmita elétrica de aço inoxidável com aquecimento rápido';
+
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/stripe/config', async (_req: Request, res: Response) => {
     try {
@@ -15,7 +23,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/checkout/create-session', async (req: Request, res: Response) => {
     try {
-      const { email, phone, address, paymentMethod, amount, productName } = req.body;
+      const { email, phone, address, paymentMethod } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required' });
+      }
+
+      const amount = paymentMethod === 'pix' ? PRODUCT_PRICES.pix : PRODUCT_PRICES.card;
       
       const stripe = await getUncachableStripeClient();
       
@@ -27,8 +41,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             price_data: {
               currency: 'brl',
               product_data: {
-                name: productName || 'ALIMOSTY - Marmita Elétrica',
-                description: 'Marmita elétrica de aço inoxidável com aquecimento rápido',
+                name: PRODUCT_NAME,
+                description: PRODUCT_DESCRIPTION,
               },
               unit_amount: amount,
             },
@@ -59,7 +73,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/checkout/create-payment-intent', async (req: Request, res: Response) => {
     try {
-      const { email, phone, address, amount } = req.body;
+      const { email, phone, address, paymentMethod } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required' });
+      }
+
+      const amount = paymentMethod === 'pix' ? PRODUCT_PRICES.pix : PRODUCT_PRICES.card;
       
       const stripe = await getUncachableStripeClient();
       
