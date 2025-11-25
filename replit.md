@@ -1,0 +1,109 @@
+# Emilly Achadinhos - Marmita Elétrica Landing Page
+
+## Overview
+
+This is a premium e-commerce landing page for selling an electric lunchbox (Marmita Elétrica) product. The application features a modern, Apple-inspired design with Instagram-style gradients and dynamic lighting effects. Built as a full-stack TypeScript application, it combines a React frontend with an Express backend, integrated with Stripe for payment processing and PostgreSQL for data persistence.
+
+The product showcase emphasizes a tech-forward aesthetic with smooth animations, particle effects, and a mobile-first responsive design. The checkout flow supports both credit card and PIX payment methods through Stripe's payment infrastructure.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & Build System**
+- **React 18** with TypeScript for type-safe component development
+- **Vite** as the build tool and development server, providing fast HMR and optimized production builds
+- **Wouter** for lightweight client-side routing (landing, checkout, payment pages)
+- **TanStack Query** for server state management and API data fetching
+
+**UI Components & Styling**
+- **shadcn/ui** component library built on Radix UI primitives (configured in `components.json`)
+- **Tailwind CSS** for utility-first styling with custom design tokens
+- **Framer Motion** for declarative animations and page transitions
+- **Custom design system** following guidelines in `design_guidelines.md` - premium tech aesthetic with gradient effects, glowing elements, and particle backgrounds
+
+**Form Handling**
+- **React Hook Form** with **Zod** for schema validation via `@hookform/resolvers`
+- Integrated with shadcn/ui form components for consistent UI patterns
+
+**Key Design Patterns**
+- Component-based architecture with separation between page components (`client/src/pages/`) and reusable UI components (`client/src/components/`)
+- Landing page split into modular sections (Hero, Features, Specifications, Benefits, CTA, Footer)
+- Custom hooks for responsive behavior (`use-mobile.tsx`) and toast notifications (`use-toast.ts`)
+
+### Backend Architecture
+
+**Server Framework**
+- **Express.js** with TypeScript for the REST API
+- **Dual-mode operation**: Development mode (`index-dev.ts`) with Vite middleware for HMR, Production mode (`index-prod.ts`) serving static assets
+- Custom logging middleware tracking API response times and request details
+
+**API Routes** (`server/routes.ts`)
+- `GET /api/stripe/config` - Returns Stripe publishable key
+- `POST /api/checkout/create-session` - Creates Stripe checkout session for product purchase
+- Supports both PIX and credit card payment methods with different pricing tiers (PIX: R$39.87, Card: R$48.24)
+
+**Data Layer**
+- **Drizzle ORM** for type-safe database operations with PostgreSQL dialect
+- Schema definition in `shared/schema.ts` includes:
+  - `users` table (id, username, password)
+  - `orders` table (customer info, address, payment details, Stripe session tracking)
+- Database migrations managed via `drizzle-kit` with config in `drizzle.config.ts`
+
+**In-Memory Fallback**
+- `MemStorage` class provides in-memory data storage as fallback/development option
+- Implements `IStorage` interface for user CRUD operations
+
+### Payment Processing
+
+**Stripe Integration**
+- Dynamic credential loading via Replit Connectors API (`server/stripeClient.ts`)
+- Environment-aware configuration (development vs. production keys)
+- Webhook handling prepared in `server/webhookHandlers.ts` for payment confirmation
+- Checkout flow creates Stripe sessions with product metadata and redirects to success page
+
+**Payment Flow**
+1. User selects payment method on checkout page (PIX or Card)
+2. Enters shipping address with Brazilian state/city fields
+3. Creates Stripe checkout session via API
+4. Redirects to Stripe-hosted payment page
+5. Returns to success page with session ID query parameter
+
+### Database Schema
+
+**Orders Table** - Stores customer purchases
+- Customer contact: email, phone
+- Shipping address: CEP (postal code), state, city, neighborhood, street, number, complement
+- Payment tracking: method type, status, amount, Stripe session ID, payment intent ID
+- Timestamp: creation date
+
+**Users Table** - Authentication (prepared but not actively used in checkout flow)
+- Basic username/password authentication structure
+- UUID primary keys
+
+### External Dependencies
+
+**Third-Party Services**
+- **Stripe** - Payment processing (both development and production environments)
+- **Replit Connectors** - Secure credential management for Stripe API keys via environment variables
+- **Neon Database** - PostgreSQL hosting (via `@neondatabase/serverless` driver)
+
+**Key NPM Packages**
+- **UI/Animation**: `framer-motion`, `embla-carousel-react`, `lucide-react`, `react-icons`
+- **Forms**: `react-hook-form`, `@hookform/resolvers`, `zod`, `drizzle-zod`
+- **Database**: `drizzle-orm`, `@neondatabase/serverless`, `connect-pg-simple`
+- **Utilities**: `date-fns`, `clsx`, `tailwind-merge`, `class-variance-authority`
+
+**Development Tools**
+- **TSX** for running TypeScript in Node.js during development
+- **ESBuild** for production server bundling
+- **Replit-specific plugins**: Runtime error overlay, cartographer, dev banner (development only)
+
+**Asset Management**
+- Static product images stored in `attached_assets/` directory
+- Custom Vite alias `@assets` for importing images in components
+- Google Fonts CDN for typography (Inter, Space Grotesk, DM Sans, Fira Code, Geist Mono)
