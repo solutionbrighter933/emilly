@@ -81,17 +81,17 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative z-10 max-w-4xl mx-auto px-4 py-8">
+      <div className="relative z-10 w-full max-w-4xl mx-auto px-4 py-8">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-6"
         >
           <Button
             variant="ghost"
@@ -103,40 +103,40 @@ export default function CheckoutPage() {
             Voltar
           </Button>
 
-          <div className="text-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2">
+          <div className="text-center mb-6">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">
               Finalizar <span className="gradient-text">Compra</span>
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-sm sm:text-base">
               Preencha seus dados para receber sua ALIMOSTY
             </p>
           </div>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="flex flex-col lg:grid lg:grid-cols-3 gap-6">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1 }}
-            className="md:col-span-2"
+            className="lg:col-span-2 order-2 lg:order-1"
           >
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-purple-400" />
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                      <MapPin className="w-5 h-5 text-purple-400 flex-shrink-0" />
                       Endereço de Entrega
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+                  <CardContent className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
                       <FormField
                         control={form.control}
                         name="cep"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>CEP</FormLabel>
+                            <FormLabel className="text-sm">CEP</FormLabel>
                             <FormControl>
                               <Input 
                                 placeholder="00000-000" 
@@ -153,7 +153,7 @@ export default function CheckoutPage() {
                         name="estado"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Estado</FormLabel>
+                            <FormLabel className="text-sm">Estado</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
                                 <SelectTrigger data-testid="select-estado">
@@ -179,7 +179,7 @@ export default function CheckoutPage() {
                       name="cidade"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Cidade</FormLabel>
+                          <FormLabel className="text-sm">Cidade</FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="Sua cidade" 
@@ -197,7 +197,7 @@ export default function CheckoutPage() {
                       name="bairro"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Bairro</FormLabel>
+                          <FormLabel className="text-sm">Bairro</FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="Seu bairro" 
@@ -215,7 +215,7 @@ export default function CheckoutPage() {
                       name="rua"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Rua</FormLabel>
+                          <FormLabel className="text-sm">Rua</FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="Nome da rua" 
@@ -228,13 +228,13 @@ export default function CheckoutPage() {
                       )}
                     />
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                       <FormField
                         control={form.control}
                         name="numero"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Número</FormLabel>
+                            <FormLabel className="text-sm">Número</FormLabel>
                             <FormControl>
                               <Input 
                                 placeholder="Nº" 
@@ -251,10 +251,10 @@ export default function CheckoutPage() {
                         name="complemento"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Complemento</FormLabel>
+                            <FormLabel className="text-sm">Complemento</FormLabel>
                             <FormControl>
                               <Input 
-                                placeholder="Apto, Bloco, etc." 
+                                placeholder="Apto, Bloco" 
                                 {...field}
                                 data-testid="input-complemento"
                               />
@@ -268,9 +268,9 @@ export default function CheckoutPage() {
                 </Card>
 
                 <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <CreditCard className="w-5 h-5 text-pink-400" />
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                      <CreditCard className="w-5 h-5 text-pink-400 flex-shrink-0" />
                       Forma de Pagamento
                     </CardTitle>
                   </CardHeader>
@@ -278,10 +278,10 @@ export default function CheckoutPage() {
                     <RadioGroup
                       value={paymentMethod}
                       onValueChange={(value) => setPaymentMethod(value as "pix" | "card")}
-                      className="space-y-4"
+                      className="space-y-3"
                     >
                       <div
-                        className={`relative flex items-center space-x-4 rounded-lg border p-4 cursor-pointer transition-all ${
+                        className={`relative rounded-lg border p-3 sm:p-4 cursor-pointer transition-all ${
                           paymentMethod === "pix"
                             ? "border-green-500 bg-green-500/10"
                             : "border-border hover:border-muted-foreground/50"
@@ -289,24 +289,26 @@ export default function CheckoutPage() {
                         onClick={() => setPaymentMethod("pix")}
                         data-testid="payment-pix"
                       >
-                        <RadioGroupItem value="pix" id="pix" />
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <SiPix className="w-5 h-5 text-green-400" />
-                            <Label htmlFor="pix" className="font-semibold cursor-pointer">
-                              PIX
-                            </Label>
-                            <Badge className="bg-green-500/20 text-green-400 border-green-500/50">
-                              74% OFF
-                            </Badge>
+                        <div className="flex items-start gap-3">
+                          <RadioGroupItem value="pix" id="pix" className="mt-1" />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                              <SiPix className="w-4 h-4 text-green-400 flex-shrink-0" />
+                              <Label htmlFor="pix" className="font-semibold cursor-pointer text-sm sm:text-base">
+                                PIX
+                              </Label>
+                              <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-xs">
+                                74% OFF
+                              </Badge>
+                            </div>
+                            <p className="text-xs sm:text-sm text-muted-foreground">
+                              Aprovação instantânea
+                            </p>
                           </div>
-                          <p className="text-sm text-muted-foreground">
-                            Aprovação instantânea
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-xs text-muted-foreground line-through">R$158,76</p>
-                          <p className="text-xl font-bold text-green-400">R$39,87</p>
+                          <div className="text-right flex-shrink-0">
+                            <p className="text-xs text-muted-foreground line-through">R$158,76</p>
+                            <p className="text-lg sm:text-xl font-bold text-green-400">R$39,87</p>
+                          </div>
                         </div>
                         {paymentMethod === "pix" && (
                           <div className="absolute top-2 right-2">
@@ -316,7 +318,7 @@ export default function CheckoutPage() {
                       </div>
 
                       <div
-                        className={`relative flex items-center space-x-4 rounded-lg border p-4 cursor-pointer transition-all ${
+                        className={`relative rounded-lg border p-3 sm:p-4 cursor-pointer transition-all ${
                           paymentMethod === "card"
                             ? "border-purple-500 bg-purple-500/10"
                             : "border-border hover:border-muted-foreground/50"
@@ -324,24 +326,26 @@ export default function CheckoutPage() {
                         onClick={() => setPaymentMethod("card")}
                         data-testid="payment-card"
                       >
-                        <RadioGroupItem value="card" id="card" />
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <CreditCard className="w-5 h-5 text-purple-400" />
-                            <Label htmlFor="card" className="font-semibold cursor-pointer">
-                              Cartão de Crédito/Débito
-                            </Label>
-                            <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/50">
-                              69% OFF
-                            </Badge>
+                        <div className="flex items-start gap-3">
+                          <RadioGroupItem value="card" id="card" className="mt-1" />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                              <CreditCard className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                              <Label htmlFor="card" className="font-semibold cursor-pointer text-sm sm:text-base">
+                                Cartão
+                              </Label>
+                              <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/50 text-xs">
+                                69% OFF
+                              </Badge>
+                            </div>
+                            <p className="text-xs sm:text-sm text-muted-foreground">
+                              Crédito ou Débito - Parcele em até 12x
+                            </p>
                           </div>
-                          <p className="text-sm text-muted-foreground">
-                            Parcele em até 12x
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-xs text-muted-foreground line-through">R$158,76</p>
-                          <p className="text-xl font-bold text-purple-400">R$48,24</p>
+                          <div className="text-right flex-shrink-0">
+                            <p className="text-xs text-muted-foreground line-through">R$158,76</p>
+                            <p className="text-lg sm:text-xl font-bold text-purple-400">R$48,24</p>
+                          </div>
                         </div>
                         {paymentMethod === "card" && (
                           <div className="absolute top-2 right-2">
@@ -356,7 +360,7 @@ export default function CheckoutPage() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full gradient-bg glow-effect text-white font-bold py-6 text-lg hover:scale-[1.02] transition-transform"
+                  className="w-full gradient-bg glow-effect text-white font-bold py-6 text-base sm:text-lg hover:scale-[1.02] transition-transform"
                   data-testid="button-continue"
                 >
                   <Lock className="w-5 h-5 mr-2" />
@@ -370,44 +374,44 @@ export default function CheckoutPage() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
-            className="space-y-4"
+            className="space-y-4 order-1 lg:order-2"
           >
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Resumo do Pedido</CardTitle>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base sm:text-lg">Resumo do Pedido</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex gap-3">
-                  <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
-                    <span className="text-2xl">🍱</span>
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0">
+                    <span className="text-xl sm:text-2xl">🍱</span>
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm">ALIMOSTY</p>
-                    <p className="text-xs text-muted-foreground">
-                      Lancheira Elétrica Aquecida Sem Fio
+                    <p className="text-xs text-muted-foreground truncate">
+                      Lancheira Elétrica Aquecida
                     </p>
                     <p className="text-xs text-muted-foreground">Qtd: 1</p>
                   </div>
                 </div>
 
-                <div className="border-t border-border pt-4 space-y-2">
-                  <div className="flex justify-between text-sm">
+                <div className="border-t border-border pt-3 space-y-2">
+                  <div className="flex justify-between text-sm gap-2">
                     <span className="text-muted-foreground">Subtotal</span>
                     <span className="line-through text-muted-foreground">R$158,76</span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-sm gap-2">
                     <span className="text-muted-foreground">Desconto</span>
                     <span className="text-green-400">
                       -{paymentMethod === "pix" ? "74%" : "69%"}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-sm gap-2">
                     <span className="text-muted-foreground">Frete</span>
                     <span className="text-green-400">Grátis</span>
                   </div>
-                  <div className="border-t border-border pt-2 flex justify-between font-bold">
+                  <div className="border-t border-border pt-2 flex justify-between font-bold gap-2">
                     <span>Total</span>
-                    <span className="gradient-text text-xl">
+                    <span className="gradient-text text-lg sm:text-xl">
                       {paymentMethod === "pix" ? "R$39,87" : "R$48,24"}
                     </span>
                   </div>
@@ -416,17 +420,17 @@ export default function CheckoutPage() {
             </Card>
 
             <Card className="bg-card/50">
-              <CardContent className="pt-4 space-y-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <ShieldCheck className="w-4 h-4 text-green-400" />
+              <CardContent className="pt-4 space-y-2">
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <ShieldCheck className="w-4 h-4 text-green-400 flex-shrink-0" />
                   <span className="text-muted-foreground">Compra 100% segura</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Truck className="w-4 h-4 text-blue-400" />
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <Truck className="w-4 h-4 text-blue-400 flex-shrink-0" />
                   <span className="text-muted-foreground">Frete grátis para todo Brasil</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Lock className="w-4 h-4 text-purple-400" />
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <Lock className="w-4 h-4 text-purple-400 flex-shrink-0" />
                   <span className="text-muted-foreground">Dados criptografados</span>
                 </div>
               </CardContent>
