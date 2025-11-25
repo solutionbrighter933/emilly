@@ -5,6 +5,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import LandingPage from "@/pages/LandingPage";
 import CheckoutPage from "@/pages/CheckoutPage";
+import PaymentCardPage from "@/pages/PaymentCardPage";
+import PaymentPixPage from "@/pages/PaymentPixPage";
+import CheckoutSuccessPage from "@/pages/CheckoutSuccessPage";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -12,6 +15,9 @@ function Router() {
     <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/checkout" component={CheckoutPage} />
+      <Route path="/pagamento/cartao" component={PaymentCardPage} />
+      <Route path="/pagamento/pix" component={PaymentPixPage} />
+      <Route path="/checkout/success" component={CheckoutSuccessPage} />
       <Route component={NotFound} />
     </Switch>
   );

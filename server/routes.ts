@@ -1,13 +1,114 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  app.get('/api/stripe/config', async (_req: Request, res: Response) => {
+    try {
+      const publishableKey = await getStripePublishableKey();
+      res.json({ publishableKey });
+    } catch (error: any) {
+      console.error('Error getting Stripe config:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post('/api/checkout/create-session', async (req: Request, res: Response) => {
+    try {
+      const { email, phone, address, paymentMethod, amount, productName } = req.body;
+      
+      const stripe = await getUncachableStripeClient();
+      
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        mode: 'payment',
+        line_items: [
+          {
+            price_data: {
+              currency: 'brl',
+              product_data: {
+                name: productName || 'ALIMOSTY - Marmita Elétrica',
+                description: 'Marmita elétrica de aço inoxidável com aquecimento rápido',
+              },
+              unit_amount: amount,
+            },
+            quantity: 1,
+          },
+        ],
+        customer_email: email,
+        metadata: {
+          phone: phone || '',
+          cep: address?.cep || '',
+          estado: address?.estado || '',
+          cidade: address?.cidade || '',
+          bairro: address?.bairro || '',
+          rua: address?.rua || '',
+          numero: address?.numero || '',
+          complemento: address?.complemento || '',
+        },
+        success_url: `${req.headers.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${req.headers.origin}/checkout`,
+      });
+
+      res.json({ sessionId: session.id, url: session.url });
+    } catch (error: any) {
+      console.error('Error creating checkout session:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/checkout/create-payment-intent', async (req: Request, res: Response) => {
+    try {
+      const { email, phone, address, amount } = req.body;
+      
+      const stripe = await getUncachableStripeClient();
+      
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: amount,
+        currency: 'brl',
+        automatic_payment_methods: {
+          enabled: true,
+        },
+        metadata: {
+          email: email || '',
+          phone: phone || '',
+          cep: address?.cep || '',
+          estado: address?.estado || '',
+          cidade: address?.cidade || '',
+          bairro: address?.bairro || '',
+          rua: address?.rua || '',
+          numero: address?.numero || '',
+          complemento: address?.complemento || '',
+        },
+      });
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        paymentIntentId: paymentIntent.id 
+      });
+    } catch (error: any) {
+      console.error('Error creating payment intent:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get('/api/checkout/session/:sessionId', async (req: Request, res: Response) => {
+    try {
+      const { sessionId } = req.params;
+      const stripe = await getUncachableStripeClient();
+      
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      
+      res.json({
+        status: session.payment_status,
+        customerEmail: session.customer_details?.email,
+        amountTotal: session.amount_total,
+      });
+    } catch (error: any) {
+      console.error('Error retrieving session:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
 
   const httpServer = createServer(app);
 
