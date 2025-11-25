@@ -156,7 +156,6 @@ export default function PaymentPixPage() {
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/10 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
       </div>
-
       <div className="relative z-10 w-full max-w-lg mx-auto px-4 py-8">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -317,7 +316,7 @@ export default function PaymentPixPage() {
 
                   <div className="flex items-center justify-center gap-2 pt-4 border-t border-border">
                     <ShieldCheck className="w-4 h-4 text-green-400" />
-                    <span className="text-xs text-muted-foreground">Pagamento seguro via PixGo</span>
+                    <span className="text-xs text-muted-foreground">Pagamento seguro 100% e criptografado.</span>
                   </div>
                 </>
               ) : null}
