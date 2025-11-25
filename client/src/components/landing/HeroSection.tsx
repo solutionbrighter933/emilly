@@ -82,10 +82,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-tight leading-tight"
         >
-          <span className="text-foreground">Escravo do Micro-ondas ou Sócio de Restaurante?
-</span>
-          <br />
-          <span className="text-foreground">Sócio de Restaurante?</span>
+          <span className="text-foreground">Escravo do Micro-ondas ou Sócio de Restaurante?</span>
           <br />
           <span className="gradient-text text-glow">Saia da manada e use ISSO.</span>
         </motion.h1>
