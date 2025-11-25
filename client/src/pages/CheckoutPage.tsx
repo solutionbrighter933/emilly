@@ -376,11 +376,14 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="flex justify-center mt-4">
-                  <img 
-                    src={pagSeguroLogo} 
-                    alt="PagSeguro - Pagamento Seguro" 
-                    className="h-10 sm:h-12 object-contain"
-                  />
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-white/40 rounded-lg blur-xl animate-pulse" />
+                    <img 
+                      src={pagSeguroLogo} 
+                      alt="PagSeguro - Pagamento Seguro" 
+                      className="relative h-10 sm:h-12 object-contain"
+                    />
+                  </div>
                 </div>
               </form>
             </Form>
