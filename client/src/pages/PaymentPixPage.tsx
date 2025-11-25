@@ -265,19 +265,6 @@ export default function PaymentPixPage() {
                             className="pr-12 font-mono text-xs h-auto py-3 break-all"
                             data-testid="input-pix-code"
                           />
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="absolute right-1 top-1/2 -translate-y-1/2"
-                            onClick={copyPixCode}
-                            data-testid="button-copy-pix"
-                          >
-                            {pixCopied ? (
-                              <Check className="w-4 h-4 text-green-400" />
-                            ) : (
-                              <Copy className="w-4 h-4" />
-                            )}
-                          </Button>
                         </div>
                       </div>
 
