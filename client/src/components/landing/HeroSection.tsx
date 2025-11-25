@@ -1,9 +1,52 @@
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Zap } from "lucide-react";
-import { motion } from "framer-motion";
-import productImage from "@assets/generated_images/modern_electric_lunchbox_product.png";
+import { ChevronDown, ChevronLeft, ChevronRight, Zap } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
+
+import productImage1 from "@assets/lancheira_1764031985613.png";
+import productImage2 from "@assets/lancheira2_1764031985612.png";
+import productImage3 from "@assets/lancheira3_1764031985611.png";
+import productImage4 from "@assets/lancheira4_1764031985607.png";
+
+const productImages = [
+  { src: productImage1, alt: "Marmita Elétrica - Kit Completo" },
+  { src: productImage2, alt: "Marmita Elétrica - Aquecimento" },
+  { src: productImage3, alt: "Marmita Elétrica - Power Bank" },
+  { src: productImage4, alt: "Marmita Elétrica - Fácil Limpeza" },
+];
 
 export default function HeroSection() {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    { loop: true, align: "center" },
+    [Autoplay({ delay: 4000, stopOnInteraction: false })]
+  );
+
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, onSelect]);
+
   const scrollToFeatures = () => {
     document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -62,16 +105,64 @@ export default function HeroSection() {
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1, delay: 0.6 }}
-        className="relative z-20 my-8"
+        className="relative z-20 my-8 w-full max-w-lg"
       >
         <div className="relative">
-          <div className="absolute inset-0 gradient-bg rounded-full blur-3xl opacity-30 scale-110 animate-pulse-glow" />
-          <img
-            src={productImage}
-            alt="Marmita Elétrica Premium"
-            className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 object-contain animate-float drop-shadow-2xl"
-            data-testid="hero-product-image"
-          />
+          <div className="absolute inset-0 gradient-bg rounded-full blur-3xl opacity-20 scale-110 animate-pulse-glow" />
+          
+          <div className="relative overflow-hidden rounded-md" ref={emblaRef}>
+            <div className="flex">
+              {productImages.map((image, index) => (
+                <div
+                  key={index}
+                  className="flex-[0_0_100%] min-w-0 flex items-center justify-center p-4"
+                >
+                  <motion.img
+                    src={image.src}
+                    alt={image.alt}
+                    className="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 object-contain drop-shadow-2xl rounded-md"
+                    data-testid={`hero-product-image-${index}`}
+                    initial={{ scale: 0.9, opacity: 0.5 }}
+                    animate={{ 
+                      scale: selectedIndex === index ? 1 : 0.9,
+                      opacity: selectedIndex === index ? 1 : 0.5
+                    }}
+                    transition={{ duration: 0.4 }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={scrollPrev}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-card/80 border border-border/50 backdrop-blur-sm hover:bg-card transition-colors"
+            data-testid="button-carousel-prev"
+          >
+            <ChevronLeft className="w-5 h-5 text-foreground" />
+          </button>
+          <button
+            onClick={scrollNext}
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-card/80 border border-border/50 backdrop-blur-sm hover:bg-card transition-colors"
+            data-testid="button-carousel-next"
+          >
+            <ChevronRight className="w-5 h-5 text-foreground" />
+          </button>
+        </div>
+
+        <div className="flex justify-center gap-2 mt-4">
+          {productImages.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => emblaApi?.scrollTo(index)}
+              className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                selectedIndex === index
+                  ? "w-6 gradient-bg"
+                  : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
+              }`}
+              data-testid={`carousel-dot-${index}`}
+            />
+          ))}
         </div>
       </motion.div>
 
