@@ -73,7 +73,7 @@ export default function HeroSection() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 border border-border mb-6 backdrop-blur-sm"
         >
           <Zap className="w-4 h-4 text-orange-400" />
-          <span className="text-sm text-muted-foreground">Tecnologia Premium</span>
+          <span className="text-sm text-muted-foreground">Produto Importado</span>
         </motion.div>
 
         <motion.h1
