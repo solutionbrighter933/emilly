@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
 import productImage from "@assets/lancheira_1764031985613.png";
+import pixLogo from "@assets/logo_pix_1764041662452.png";
 
 interface PixPaymentData {
   paymentId: string;
@@ -304,6 +305,14 @@ export default function PaymentPixPage() {
                   <div className="flex items-center justify-center gap-2 pt-4 border-t border-border">
                     <ShieldCheck className="w-4 h-4 text-green-400" />
                     <span className="text-xs text-muted-foreground">Pagamento seguro 100% e criptografado.</span>
+                  </div>
+
+                  <div className="flex justify-center pt-2">
+                    <img 
+                      src={pixLogo} 
+                      alt="PIX - Powered by Banco Central" 
+                      className="h-12 object-contain"
+                    />
                   </div>
                 </>
               ) : null}
