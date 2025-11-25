@@ -41,10 +41,8 @@ export default function FeaturesSection() {
       data-testid="features-section"
     >
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-      
       <div className="absolute top-1/4 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
       <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl" />
-      
       <div className="max-w-6xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -72,7 +70,7 @@ export default function FeaturesSection() {
           <Card className="bg-card/30 backdrop-blur-md border-border/50 overflow-hidden">
             <div className="absolute inset-0 gradient-bg opacity-5" />
             <CardContent className="p-6 sm:p-8 relative">
-              <p className="text-lg sm:text-xl text-center leading-relaxed text-muted-foreground">
+              <p className="sm:text-xl text-center text-muted-foreground text-[14px]">
                 Você está no <span className="text-foreground font-semibold">carro</span>? Na{" "}
                 <span className="text-foreground font-semibold">obra</span>? No meio de uma{" "}
                 <span className="text-foreground font-semibold">negociação</span>? Não importa. Com uma bateria monstruosa de{" "}
