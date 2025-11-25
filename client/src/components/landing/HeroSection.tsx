@@ -87,17 +87,7 @@ export default function HeroSection() {
           <span className="gradient-text text-glow">Saia da manada e use ISSO.</span>
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto"
-        >
-          A marmita elétrica que revoluciona suas refeições.
-          <br className="hidden sm:block" />
-          Tecnologia, praticidade e sabor em qualquer lugar.
-        </motion.p>
-      </motion.div>
+        </motion.div>
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
