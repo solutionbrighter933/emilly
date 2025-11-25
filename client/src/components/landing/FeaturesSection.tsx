@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Battery, Clock, Shield, Rocket, Package } from "lucide-react";
+import { Battery, Clock, Shield, Rocket, Package, Zap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const features = [
@@ -8,28 +8,51 @@ const features = [
     title: "O Fim das Tomadas (100% Wireless)",
     description: "Bateria recarregável de 16.000 mAh. Ela não só esquenta sua comida por 90 minutos, como serve de Power Bank para carregar seu celular. Você se alimenta e seu negócio não para.",
     color: "from-green-400 to-emerald-500",
-    iconColor: "text-green-400",
+    animation: {
+      animate: { 
+        rotate: [0, 10, -10, 0],
+        scale: [1, 1.1, 1]
+      },
+      transition: { duration: 2, repeat: Infinity, repeatDelay: 1 }
+    }
   },
   {
     icon: Clock,
     title: "Inteligência Automática (Timer)",
     description: "Você não serve a marmita, ela serve você. Programe o horário e, quando a fome bater, a comida estará fervendo. Sem espera.",
     color: "from-purple-400 to-violet-500",
-    iconColor: "text-purple-400",
+    animation: {
+      animate: { 
+        rotate: [0, 360]
+      },
+      transition: { duration: 8, repeat: Infinity, ease: "linear" }
+    }
   },
   {
     icon: Shield,
     title: "Blindada e Segura",
     description: "Vedação de silicone à prova de vazamentos. Jogue na mala e esqueça. Aço inoxidável de grau alimentício, fácil de limpar (lava-louças) e zero gosto de plástico.",
     color: "from-blue-400 to-cyan-500",
-    iconColor: "text-blue-400",
+    animation: {
+      animate: { 
+        scale: [1, 1.15, 1],
+        opacity: [1, 0.8, 1]
+      },
+      transition: { duration: 2, repeat: Infinity, repeatDelay: 0.5 }
+    }
   },
   {
     icon: Rocket,
     title: "Capacidade de Respeito",
     description: "1 Litro de espaço. Cabe a refeição de quem trabalha pesado.",
     color: "from-orange-400 to-red-500",
-    iconColor: "text-orange-400",
+    animation: {
+      animate: { 
+        y: [0, -8, 0],
+        rotate: [0, 5, -5, 0]
+      },
+      transition: { duration: 1.5, repeat: Infinity, repeatDelay: 0.5 }
+    }
   },
 ];
 
@@ -70,22 +93,27 @@ export default function FeaturesSection() {
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
               <Card
-                className="group relative overflow-hidden bg-card/50 backdrop-blur-sm border-border/50 hover:border-border transition-all duration-300 h-full"
+                className="group relative overflow-hidden bg-card/50 backdrop-blur-sm border-border/50 hover:border-border transition-all duration-300 h-full hover:shadow-lg hover:shadow-purple-500/10"
                 data-testid={`feature-card-${index}`}
               >
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-5`} />
+                  <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-10`} />
                 </div>
-                <div className={`absolute top-0 left-0 w-1 h-full bg-gradient-to-b ${feature.color}`} />
-                <CardContent className="p-6 relative">
-                  <div className="flex items-start gap-4">
-                    <div className="shrink-0">
-                      <div className={`inline-flex p-3 rounded-md bg-gradient-to-br ${feature.color} bg-opacity-10 border border-border/30`}>
-                        <feature.icon className="w-6 h-6 text-white" />
-                      </div>
+                <div className={`absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b ${feature.color}`} />
+                <CardContent className="p-6 sm:p-8 relative">
+                  <div className="flex items-start gap-5">
+                    <div className="shrink-0 relative">
+                      <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} blur-xl opacity-40 scale-150`} />
+                      <motion.div 
+                        className={`relative inline-flex p-4 rounded-xl bg-gradient-to-br ${feature.color} shadow-lg`}
+                        animate={feature.animation.animate}
+                        transition={feature.animation.transition}
+                      >
+                        <feature.icon className="w-7 h-7 text-white" />
+                      </motion.div>
                     </div>
-                    <div>
-                      <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">
+                    <div className="flex-1">
+                      <h3 className="text-lg sm:text-xl font-bold mb-3 text-foreground leading-tight">
                         {feature.title}
                       </h3>
                       <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
@@ -105,16 +133,28 @@ export default function FeaturesSection() {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <Card className="bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-orange-500/10 border-border/50 overflow-hidden">
-            <CardContent className="p-6 sm:p-8">
-              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-                <div className="shrink-0">
-                  <div className="inline-flex p-4 rounded-full gradient-bg">
-                    <Package className="w-8 h-8 text-white" />
-                  </div>
+          <Card className="relative overflow-hidden bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-orange-500/10 border-border/50 hover:border-border transition-all duration-300">
+            <div className="absolute inset-0 opacity-30">
+              <div className="absolute top-0 left-1/4 w-32 h-32 bg-purple-500 rounded-full blur-3xl" />
+              <div className="absolute bottom-0 right-1/4 w-32 h-32 bg-orange-500 rounded-full blur-3xl" />
+            </div>
+            <CardContent className="p-6 sm:p-10 relative">
+              <div className="flex flex-col sm:flex-row items-center gap-6">
+                <div className="shrink-0 relative">
+                  <div className="absolute inset-0 gradient-bg blur-2xl opacity-50 scale-150" />
+                  <motion.div 
+                    className="relative inline-flex p-5 rounded-2xl gradient-bg shadow-xl"
+                    animate={{ 
+                      scale: [1, 1.1, 1],
+                      rotate: [0, 5, -5, 0]
+                    }}
+                    transition={{ duration: 3, repeat: Infinity }}
+                  >
+                    <Package className="w-10 h-10 text-white" />
+                  </motion.div>
                 </div>
-                <div className="text-center sm:text-left">
-                  <h3 className="text-xl sm:text-2xl font-bold mb-2 gradient-text">
+                <div className="text-center sm:text-left flex-1">
+                  <h3 className="text-2xl sm:text-3xl font-bold mb-3 gradient-text">
                     O PACOTE COMPLETO
                   </h3>
                   <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
