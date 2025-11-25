@@ -88,7 +88,6 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
           )}
         </CardContent>
       </Card>
-
       <Button
         type="submit"
         size="lg"
@@ -108,10 +107,9 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
           </>
         )}
       </Button>
-
       <div className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
         <ShieldCheck className="w-5 h-5 text-green-400" />
-        <span className="text-sm">Pagamento 100% seguro via Stripe</span>
+        <span className="text-sm">Pagamento 100% seguro via PagSeguro</span>
       </div>
     </form>
   );
