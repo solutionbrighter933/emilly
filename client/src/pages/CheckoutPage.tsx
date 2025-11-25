@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 
 import productImage from "@assets/lancheira_1764031985613.png";
+import pagSeguroLogo from "@assets/Pag_Seguro_1764039089099.png";
 
 const brazilianStates = [
   "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
@@ -372,6 +373,14 @@ export default function CheckoutPage() {
                 <div className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
                   <ShieldCheck className="w-5 h-5 text-green-400" />
                   <span className="text-sm">Pagamento 100% seguro via SSL Verificado</span>
+                </div>
+
+                <div className="flex justify-center mt-4">
+                  <img 
+                    src={pagSeguroLogo} 
+                    alt="PagSeguro - Pagamento Seguro" 
+                    className="h-12 sm:h-14 object-contain"
+                  />
                 </div>
               </form>
             </Form>
