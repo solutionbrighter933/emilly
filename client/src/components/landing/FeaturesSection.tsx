@@ -60,28 +60,7 @@ export default function FeaturesSection() {
           </h2>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="max-w-3xl mx-auto mb-16"
-        >
-          <Card className="bg-card/30 backdrop-blur-md border-border/50 overflow-hidden">
-            <div className="absolute inset-0 gradient-bg opacity-5" />
-            <CardContent className="p-6 sm:p-8 relative">
-              <p className="sm:text-xl text-center text-muted-foreground text-[14px]">
-                Você está no <span className="text-foreground font-semibold">carro</span>? Na{" "}
-                <span className="text-foreground font-semibold">obra</span>? No meio de uma{" "}
-                <span className="text-foreground font-semibold">negociação</span>? Não importa. Com uma bateria monstruosa de{" "}
-                <span className="gradient-text font-bold">16.000 mAh</span>, sua comida esquenta onde{" "}
-                <span className="text-foreground font-semibold uppercase">VOCÊ</span> estiver, sem depender de nada e nem de ninguém.
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12 mt-8">
           {features.map((feature, index) => (
             <motion.div
               key={feature.title}
