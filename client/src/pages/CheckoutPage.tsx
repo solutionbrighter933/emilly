@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { trackInitiateCheckout, trackAddPaymentInfo } from "@/lib/metaPixel";
 import {
   Form,
   FormControl,
@@ -61,6 +62,11 @@ export default function CheckoutPage() {
   const [, navigate] = useLocation();
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
 
+  useEffect(() => {
+    const value = paymentMethod === 'pix' ? 39.87 : 48.24;
+    trackInitiateCheckout(value, 1);
+  }, [paymentMethod]);
+
   const form = useForm<AddressFormData>({
     resolver: zodResolver(addressSchema),
     defaultValues: {
@@ -77,6 +83,7 @@ export default function CheckoutPage() {
   const onSubmit = (data: AddressFormData) => {
     sessionStorage.setItem('checkoutAddress', JSON.stringify(data));
     sessionStorage.setItem('checkoutPaymentMethod', paymentMethod);
+    trackAddPaymentInfo(paymentMethod === 'pix' ? 'PIX' : 'Credit Card');
     if (paymentMethod === "pix") {
       navigate("/pagamento/pix");
     } else {

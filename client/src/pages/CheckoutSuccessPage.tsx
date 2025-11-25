@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import {
   Heart
 } from "lucide-react";
 import { useLocation, useSearch } from "wouter";
+import { trackPurchase } from "@/lib/metaPixel";
 
 import productImage from "@assets/lancheira_1764031985613.png";
 
@@ -26,6 +27,7 @@ export default function CheckoutSuccessPage() {
   const searchString = useSearch();
   const [orderInfo, setOrderInfo] = useState<any>(null);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('loading');
+  const purchaseTrackedRef = useRef(false);
 
   useEffect(() => {
     const params = new URLSearchParams(searchString);
@@ -98,6 +100,14 @@ export default function CheckoutSuccessPage() {
       setPaymentStatus('failed');
     }
   }, [searchString]);
+
+  useEffect(() => {
+    if (paymentStatus === 'succeeded' && orderInfo && !purchaseTrackedRef.current) {
+      purchaseTrackedRef.current = true;
+      const valueInReais = orderInfo.amountTotal ? orderInfo.amountTotal / 100 : 48.24;
+      trackPurchase(valueInReais, 'alimosty_marmita', 'ALIMOSTY - Marmita Elétrica');
+    }
+  }, [paymentStatus, orderInfo]);
 
   if (paymentStatus === 'loading') {
     return (
