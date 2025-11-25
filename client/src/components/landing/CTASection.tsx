@@ -15,9 +15,7 @@ export default function CTASection() {
       data-testid="cta-section"
     >
       <div className="absolute inset-0 bg-gradient-to-t from-card/50 to-background" />
-      
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] gradient-bg rounded-full blur-3xl opacity-10" />
-
       <div className="max-w-4xl mx-auto relative z-10 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -40,7 +38,7 @@ export default function CTASection() {
           <div className="flex flex-col items-center gap-6 mb-10">
             <div className="flex items-baseline gap-2">
               <span className="text-muted-foreground line-through text-xl">R$ 299,90</span>
-              <span className="text-5xl font-bold gradient-text">R$ 199,90</span>
+              <span className="text-5xl font-bold gradient-text">R$39,87</span>
             </div>
             <p className="text-muted-foreground">
               ou 12x de R$ 18,99 sem juros
