@@ -1,9 +1,10 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
+import { createPixPayment, getPixPaymentStatus } from "./pixgoClient";
 
 const PRODUCT_PRICES = {
-  pix: 3987,
+  pix: 39.87,
   card: 4824,
 };
 
@@ -126,6 +127,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       console.error('Error retrieving session:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/pix/create', async (req: Request, res: Response) => {
+    try {
+      const { name, cpf, email, phone, address } = req.body;
+      
+      if (!name || !cpf || !email) {
+        return res.status(400).json({ error: 'Nome, CPF e email são obrigatórios' });
+      }
+
+      const cpfClean = cpf.replace(/\D/g, '');
+      if (cpfClean.length !== 11 && cpfClean.length !== 14) {
+        return res.status(400).json({ error: 'CPF inválido' });
+      }
+
+      const fullAddress = address 
+        ? `${address.rua}, ${address.numero}${address.complemento ? ', ' + address.complemento : ''}, ${address.bairro}, ${address.cidade}, ${address.estado}, ${address.cep}`
+        : undefined;
+
+      const externalId = `alimosty_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+      const result = await createPixPayment({
+        amount: PRODUCT_PRICES.pix,
+        description: PRODUCT_NAME,
+        customer_name: name,
+        customer_cpf: cpfClean,
+        customer_email: email,
+        customer_phone: phone,
+        customer_address: fullAddress,
+        external_id: externalId,
+      });
+
+      if (!result.success || !result.data) {
+        console.error('PixGo error:', result);
+        return res.status(400).json({ 
+          error: result.message || 'Erro ao criar pagamento PIX',
+          details: result.error
+        });
+      }
+
+      res.status(201).json({
+        success: true,
+        paymentId: result.data.payment_id,
+        pixCode: result.data.qr_code,
+        amount: result.data.amount,
+        expiresAt: result.data.expires_at,
+        createdAt: result.data.created_at,
+      });
+    } catch (error: any) {
+      console.error('Error creating PIX payment:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get('/api/pix/status/:paymentId', async (req: Request, res: Response) => {
+    try {
+      const { paymentId } = req.params;
+      
+      const result = await getPixPaymentStatus(paymentId);
+
+      if (!result.success || !result.data) {
+        return res.status(400).json({ 
+          error: result.message || 'Erro ao verificar status',
+          details: result.error
+        });
+      }
+
+      res.json({
+        success: true,
+        status: result.data.status,
+        paymentId: result.data.payment_id,
+        amount: result.data.amount,
+      });
+    } catch (error: any) {
+      console.error('Error checking PIX status:', error);
       res.status(500).json({ error: error.message });
     }
   });

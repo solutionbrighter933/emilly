@@ -1,0 +1,146 @@
+PixGo API Documentation
+Simple and powerful PIX payment integration
+
+Last updated: September 19, 2025 - 12:49 PM
+
+Introduction
+Authentication
+Endpoints
+Examples
+Getting Started
+Introduction
+The PixGo API allows you to integrate PIX payments into your application quickly and securely. Our RESTful API uses JSON for communication and provides webhooks for real-time notifications.
+
+ Key Features:
+ Instant PIX payment generation
+ Real-time payment status
+ Automatic webhook notifications
+ CPF/CNPJ validation support
+ Secure API key authentication
+ Detailed transaction logs
+ Base URL:
+https://pixgo.org/api/v1
+ Quick Start: Get your API key, make a POST request to create a payment and receive the PIX QR Code instantly.
+Authentication
+All API requests require authentication using your API key in the X-API-Key header.
+
+ Getting your API Key:
+Create an account at pixgo.org
+Validate your Liquid wallet information
+Navigate to "Checkouts" section
+Generate your API key
+ Header Example:
+X-API-Key: pk_1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef
+ Security: Keep your API Key secure. Never expose it in client-side code or public repositories.
+API Endpoints
+ POST /api/v1/payment/create
+Create Payment
+Creates a new PIX payment request
+
+ Parameters:
+{
+  "amount": 25.50,
+  "description": "Produto XYZ",
+  "customer_name": "João Silva",
+  "customer_cpf": "12345678901",
+  "customer_email": "joao@exemplo.com",
+  "customer_phone": "(11) 99999-9999",
+  "customer_address": "Rua das Flores, 123, Centro, São Paulo, SP, 01234-567",
+  "external_id": "pedido_123"
+}
+ Validation Rules:
+amount: Required. Minimum R$ 10.00, maximum varies by your level
+customer_name: Optional. Maximum 100 characters
+customer_cpf: Optional. 11 digits (CPF) or 14 digits (CNPJ)
+customer_email: Optional. Valid email, maximum 255 characters
+customer_phone: Optional. Phone with area code, maximum 20 characters
+customer_address: Optional. Complete address, maximum 500 characters
+external_id: Optional. Maximum 50 characters
+description: Optional. Maximum 200 characters
+ Success Response: (201)
+{
+  "success": true,
+  "data": {
+    "payment_id": "dep_1234567890abcdef",
+    "external_id": "pedido_123",
+    "amount": 25.50,
+    "status": "pending",
+    "qr_code": "00020126580014BR.GOV.BCB.PIX...",
+    "qr_image_url": "https://pixgo.org/qr/dep_1234567890abcdef.png",
+    "expires_at": "2025-01-15T12:20:00",
+    "created_at": "2025-01-15T12:00:00"
+  }
+}
+ Error Response: (400)
+{
+  "success": false,
+  "error": "LIMIT_EXCEEDED",
+  "message": "Valor excede seu limite atual de R$ 300,00",
+  "current_limit": 300.00,
+  "amount_requested": 500.00
+}
+ GET /api/v1/payment/{id}/status
+Check Payment Status
+Retrieves the current status of a payment
+
+ Rate Limit: This endpoint has a limit of 1,000 requests per 24 hours. If you need to increase this limit, contact support via email or through the Telegram group (button available in the PixGo dashboard).
+ Success Response: (200)
+{
+  "success": true,
+  "data": {
+    "payment_id": "dep_1234567890abcdef",
+    "external_id": "pedido_123",
+    "amount": 25.50,
+    "status": "completed",
+    "customer_name": "João Silva",
+    "customer_cpf": "12345678901",
+    "customer_phone": "(11) 99999-9999",
+    "created_at": "2025-01-15T12:00:00",
+    "updated_at": "2025-01-15T12:15:30"
+  }
+}
+ GET /api/v1/payment/{id}
+Get Payment Details
+Retrieves complete payment information
+
+ Success Response: (200)
+{
+  "success": true,
+  "data": {
+    "payment_id": "dep_1234567890abcdef",
+    "external_id": "pedido_123",
+    "amount": 25.50,
+    "status": "completed",
+    "customer_name": "João Silva",
+    "customer_cpf": "12345678901",
+    "customer_phone": "(11) 99999-9999",
+    "customer_address": "Rua das Flores, 123, Centro, São Paulo, SP, 01234-567",
+    "description": "Produto XYZ",
+    "qr_code": "00020126580014BR.GOV.BCB.PIX...",
+    "qr_image_url": "https://pixgo.org/qr/dep_1234567890abcdef.png",
+    "created_at": "2025-01-15T12:00:00",
+    "updated_at": "2025-01-15T12:15:30",
+    "expires_at": "2025-01-15T12:20:00"
+  }
+}
+ Payment Status Values:
+pending - Awaiting payment
+completed - Payment confirmed
+expired - Payment expired (20 minutes)
+cancelled - Payment cancelled
+ Progressive Limit System: Payment limits evolve through 7 levels based on your confirmed transaction history. Liquid wallet must be validated to use the API. Maximum limit per QR Code: R$ 3,000.00. Daily limit per payer CPF/CNPJ: R$ 6,000.00.
+Code Examples
+ PHP Example:
+
+                     Copiar<?php
+$curl = curl_init();
+
+curl_setopt_array($curl, [
+    CURLOPT_URL => 'https://pixgo.org/api/v1/payment/create',
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+        'X-API-Key: pk_1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'
+    ],
+ ...
