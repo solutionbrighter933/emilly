@@ -133,21 +133,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
-      const { name, cpf, email, phone, address } = req.body;
-      
-      if (!name || !cpf || !email) {
-        return res.status(400).json({ error: 'Nome, CPF e email são obrigatórios' });
-      }
-
-      const cpfClean = cpf.replace(/\D/g, '');
-      if (cpfClean.length !== 11 && cpfClean.length !== 14) {
-        return res.status(400).json({ error: 'CPF inválido' });
-      }
-
-      const fullAddress = address 
-        ? `${address.rua}, ${address.numero}${address.complemento ? ', ' + address.complemento : ''}, ${address.bairro}, ${address.cidade}, ${address.estado}, ${address.cep}`
-        : undefined;
-
       const externalId = `alimosty_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
       const amountInReais = PRODUCT_PRICES.pix / 100;
@@ -155,11 +140,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await createPixPayment({
         amount: amountInReais,
         description: PRODUCT_NAME,
-        customer_name: name,
-        customer_cpf: cpfClean,
-        customer_email: email,
-        customer_phone: phone,
-        customer_address: fullAddress,
         external_id: externalId,
       });
 
