@@ -368,6 +368,11 @@ export default function CheckoutPage() {
                   <Lock className="w-5 h-5 mr-2" />
                   Continuar para Pagamento
                 </Button>
+
+                <div className="flex items-center justify-center gap-2 mt-4 text-muted-foreground">
+                  <ShieldCheck className="w-5 h-5 text-green-400" />
+                  <span className="text-sm">Pagamento 100% seguro via SSL Verificado</span>
+                </div>
               </form>
             </Form>
           </motion.div>
