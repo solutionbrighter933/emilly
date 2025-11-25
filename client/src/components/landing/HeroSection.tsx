@@ -57,11 +57,9 @@ export default function HeroSection() {
       data-testid="hero-section"
     >
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background z-10 pointer-events-none" />
-      
       <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl animate-pulse-glow" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-pink-500/15 rounded-full blur-3xl animate-pulse-glow" style={{ animationDelay: "1s" }} />
       <div className="absolute top-1/2 right-1/3 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl animate-pulse-glow" style={{ animationDelay: "2s" }} />
-
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -84,7 +82,8 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-tight leading-tight"
         >
-          <span className="text-foreground">Escravo do Micro-ondas ou</span>
+          <span className="text-foreground">Escravo do Micro-ondas ou Sócio de Restaurante?
+</span>
           <br />
           <span className="text-foreground">Sócio de Restaurante?</span>
           <br />
@@ -102,7 +101,6 @@ export default function HeroSection() {
           Tecnologia, praticidade e sabor em qualquer lugar.
         </motion.p>
       </motion.div>
-
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -167,7 +165,6 @@ export default function HeroSection() {
           ))}
         </div>
       </motion.div>
-
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -191,7 +188,6 @@ export default function HeroSection() {
           Saiba Mais
         </Button>
       </motion.div>
-
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
