@@ -125,6 +125,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/checkout/payment-intent/:paymentIntentId', async (req: Request, res: Response) => {
+    try {
+      const { paymentIntentId } = req.params;
+      const stripe = await getUncachableStripeClient();
+      
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      
+      res.json({
+        status: paymentIntent.status,
+        amountTotal: paymentIntent.amount,
+        currency: paymentIntent.currency,
+      });
+    } catch (error: any) {
+      console.error('Error retrieving payment intent:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
       const externalId = `alimosty_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
