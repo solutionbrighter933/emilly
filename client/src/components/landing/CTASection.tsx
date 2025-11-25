@@ -1,12 +1,58 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Truck, Shield, CreditCard } from "lucide-react";
+import { ShoppingCart, Truck, Shield, CreditCard, Flame, Gift } from "lucide-react";
+import { useState, useEffect } from "react";
+import { SiInstagram } from "react-icons/si";
+
+const instagramBuyers = [
+  "@amandamelo474",
+  "@leonardi.sandra",
+  "@drica_importados",
+  "@patriciabarcellos40",
+  "@adrianacristina26",
+  "@leticia_a_carvalho65",
+  "@ionetef577",
+  "@zizi_oliveira52",
+  "@jardeldogesso1",
+  "@fabicristina10",
+  "@susuziita",
+];
 
 export default function CTASection() {
+  const [unitsLeft, setUnitsLeft] = useState(11);
+  const [notification, setNotification] = useState<string | null>(null);
+  const [showReservedMessage, setShowReservedMessage] = useState(false);
+  const [buyerIndex, setBuyerIndex] = useState(0);
+
   const handleBuyClick = () => {
     console.log("Buy button clicked");
   };
+
+  useEffect(() => {
+    if (unitsLeft <= 1) {
+      setShowReservedMessage(true);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      if (unitsLeft > 1) {
+        const buyer = instagramBuyers[buyerIndex % instagramBuyers.length];
+        setNotification(buyer);
+        setBuyerIndex((prev) => prev + 1);
+        
+        setTimeout(() => {
+          setUnitsLeft((prev) => Math.max(1, prev - 1));
+        }, 1500);
+
+        setTimeout(() => {
+          setNotification(null);
+        }, 4000);
+      }
+    }, 6000);
+
+    return () => clearInterval(interval);
+  }, [unitsLeft, buyerIndex]);
 
   return (
     <section
@@ -16,6 +62,30 @@ export default function CTASection() {
     >
       <div className="absolute inset-0 bg-gradient-to-t from-card/50 to-background" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] gradient-bg rounded-full blur-3xl opacity-10" />
+      
+      <AnimatePresence>
+        {notification && (
+          <motion.div
+            initial={{ opacity: 0, x: 100, y: 0 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            exit={{ opacity: 0, x: 100 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="fixed top-24 right-4 z-50 bg-card border border-border rounded-lg p-4 shadow-xl max-w-xs"
+            data-testid="notification-purchase"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 flex items-center justify-center">
+                <SiInstagram className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">{notification}</p>
+                <p className="text-xs text-green-400">acabou de comprar!</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="max-w-4xl mx-auto relative z-10 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -23,9 +93,15 @@ export default function CTASection() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <Badge variant="secondary" className="mb-6 px-4 py-2">
-            <span className="mr-2">Black Friday da Emilly!</span>
-          </Badge>
+          <div className="flex flex-wrap justify-center gap-3 mb-6">
+            <Badge variant="secondary" className="px-4 py-2">
+              <span>Black Friday da Emilly!</span>
+            </Badge>
+            <Badge className="px-4 py-2 bg-gradient-to-r from-red-500 to-orange-500 text-white border-0">
+              <Flame className="w-4 h-4 mr-1" />
+              <span className="font-bold">74% OFF</span>
+            </Badge>
+          </div>
 
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
             É <span className="gradient-text">Agora</span> ou Nunca!
@@ -35,11 +111,45 @@ export default function CTASection() {
             Transforme suas refeições com a marmita elétrica mais tecnológica do mercado
           </p>
 
-          <div className="flex flex-col items-center gap-6 mb-10">
+          <div className="flex flex-col items-center gap-4 mb-10">
             <div className="flex items-baseline gap-2">
               <span className="text-muted-foreground line-through text-xl">R$158,76</span>
               <span className="text-5xl font-bold gradient-text">R$39,87</span>
             </div>
+            
+            <motion.div
+              key={unitsLeft}
+              initial={{ scale: 1.2, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/20 border border-red-500/50"
+              data-testid="units-counter"
+            >
+              <Flame className="w-4 h-4 text-red-400 animate-pulse" />
+              <span className="text-red-400 font-bold">
+                {showReservedMessage ? (
+                  "Última unidade!"
+                ) : (
+                  `Restam apenas ${unitsLeft} unidades!`
+                )}
+              </span>
+            </motion.div>
+
+            <AnimatePresence>
+              {showReservedMessage && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="flex items-center gap-2 px-4 py-3 rounded-lg bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-orange-500/20 border border-purple-500/50"
+                  data-testid="reserved-message"
+                >
+                  <Gift className="w-5 h-5 text-purple-400" />
+                  <span className="text-sm sm:text-base font-semibold bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
+                    Reservamos essa para você, enquanto permanecer no site!
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <motion.div
