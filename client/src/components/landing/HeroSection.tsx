@@ -5,6 +5,7 @@ import { FaFlagUsa } from "react-icons/fa";
 import { motion } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
+import { useLocation } from "wouter";
 
 import productImage1 from "@assets/lancheira_1764031985613.png";
 import productImage2 from "@assets/lancheira2_1764031985612.png";
@@ -19,6 +20,7 @@ const productImages = [
 ];
 
 export default function HeroSection() {
+  const [, navigate] = useLocation();
   const [selectedIndex, setSelectedIndex] = useState(0);
   
   const [emblaRef, emblaApi] = useEmblaCarousel(
@@ -164,7 +166,7 @@ export default function HeroSection() {
             Lancheira elétrica aquecida sem fio
           </span>
           <br />
-          <span className="text-2xl sm:text-3xl md:text-4xl bg-gradient-to-r from-orange-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent font-extrabold tracking-wide uppercase">Xiaomi</span>
+          <span className="text-2xl sm:text-3xl md:text-4xl bg-gradient-to-r from-orange-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent font-extrabold tracking-wide uppercase">ALIMOSTY</span>
         </h2>
       </motion.div>
       <motion.div
@@ -177,6 +179,7 @@ export default function HeroSection() {
           size="lg"
           className="gradient-bg glow-effect text-white font-semibold px-8 py-6 text-lg hover:scale-105 transition-transform"
           data-testid="button-buy-now"
+          onClick={() => navigate("/checkout")}
         >
           Comprar Agora
         </Button>

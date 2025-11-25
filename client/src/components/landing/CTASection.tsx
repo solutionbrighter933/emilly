@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, Truck, Shield, CreditCard, Flame, Gift } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SiInstagram } from "react-icons/si";
+import { useLocation } from "wouter";
 
 const instagramBuyers = [
   "@amandamelo474",
@@ -20,13 +21,14 @@ const instagramBuyers = [
 ];
 
 export default function CTASection() {
+  const [, navigate] = useLocation();
   const [unitsLeft, setUnitsLeft] = useState(11);
   const [notification, setNotification] = useState<string | null>(null);
   const [showReservedMessage, setShowReservedMessage] = useState(false);
   const [buyerIndex, setBuyerIndex] = useState(0);
 
   const handleBuyClick = () => {
-    console.log("Buy button clicked");
+    navigate("/checkout");
   };
 
   useEffect(() => {
